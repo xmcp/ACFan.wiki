@@ -2,7 +2,7 @@
 
 # 首先上一段代码
 
-> Talk is cheap, show me the code.     ——马克思
+> Talk is cheap, show me the code.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;——莱纳斯·<del>马克思</del>
 
     #include <iostream>
     using namespace std;
