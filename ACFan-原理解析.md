@@ -109,8 +109,10 @@
     void OLE(){while(1)printf("i_am_a_junk_string_isnt_it");}
     
     bool OKfull(char *a,char *b){ //比较两个字符串是否相等，本来能用strcmp，但为了和OKnorm和OKlite保持一致性就没有使用
-        _C;
-        for(int x=0;x<p;x++) if(a[x]!=b[x]) return false;
+        _C; //首先比较a和b的长度是否一致，不一致则 return false
+        for(int x=0;x<p;x++)
+            if(a[x]!=b[x])
+                return false;
         return true;
     }
     //本来这里还有OKnorm和OKlite两个函数，目的是提高效率、减少代码提交次数，后文会介绍到，此处删去
@@ -201,23 +203,23 @@ framework部分的代码如下：
 - 被管理员发现从而被封号的几率增加
 - 由于OJ抽风（比如OJ判题系统卡壳导致MLE变TLE）导致dump结果有误的概率增加
 
-所以，我们要想办法改进这种朴素的方式。显而易见，要想效率更高但不失鲁棒性，最方便的下手点在**字符集**上。
+所以，我们要想办法改进这种朴素的方式。显而易见，要想效率更高但不失鲁棒性，可以尝试优化**字符集**（原先的字符集是`[ascii 5 .. ascii 130)`，未免太大了点）。
 
-- 比如，“简单A+B”及类似的问题的输入可能包括11个字符：`1,2,3,4,5,6,7,8,9,0,空白字符（空格或回车）`。这种情况我们称之为**lite字符集**。
+- 比如，“简单A+B”及类似的问题的输入可能包括11种字符：`1,2,3,4,5,6,7,8,9,0,空白字符（空格或回车）`。这种情况我们称之为**lite字符集**。
 
-对于lite字符集的输入，用三次提交就可以获取两个字节，因为`5^3=125 > 11^2=121`
+对于lite字符集的输入，用三次提交就可以获取两个字节的内容，因为`5^3=125 >= 11^2=121`
 
-- 有一些题目也会包括少量符号或16进制数。对于仅包括`0,1,2,3,4,5,6,7,8,9,空格,回车,X,+,-,*,/,=,.,A,B,C,D,E,F`（字母不区分大小写）这25种字符但不属于lite字符集的，我们称之为**norm字符集**。
+- 有一些题目也会包括少量符号或16进制数。对于这些仅包括`0,1,2,3,4,5,6,7,8,9,空格,回车,X,+,-,*,/,=,.,A,B,C,D,E,F`（字母不区分大小写）这25种字符但不属于lite字符集的，我们称之为**norm字符集**。
 
-对于norm字符集的输入，用两次提交就可以获取一个字节。
+对于norm字符集的输入，用两次提交就可以获取一个字节的内容。
 
 - 其它情况不好优化，只能使用朴素算法。这样的情况被我们称作**full字符集**。
 
 **通过以下代码可以判断输入数据的字符集**：
 
-    char norm[]="0123456789 \nX+-*/=.ABCDEFabcdef", //大写或小写字母均可
-         lite[]="0123456789 \n"; //空格或换行符均可
-    bool nf=1,lf=1; //norm flag 和 lite flag
+    char norm[]="0123456789 \nX+-*/=.ABCDEFabcdef", //norm中小写字母会被替换为大写
+         lite[]="0123456789 \n"; //lite字符集中换行符会被替换为空格
+    bool nf=1,lf=1; //norm标记和lite标记
     
     for(int x=0;x<p;x++) {
         if(nf && strchr(norm,i[x])==NULL) nf=0;
@@ -225,15 +227,15 @@ framework部分的代码如下：
     }
     
     if(!nf) WA(); //非norm，为full字符集
-    else if(!lf) TLE(); //norm，非lite，为norm字符集
+    else if(!lf) TLE(); //norm但非lite，为norm字符集
     else OLE(); //norm且lite，为lite字符集
 
 **norm字符集的dump代码**：
 
     char *u="0123456789 \nX+-*/=.ABCDEF",
         *r=strchr(u,(i[ind]>96 && i[ind]<123 ? i[ind]-32 : i[ind])); //大小写转换
+    //r-u是i[ind]在u中的index
     
-    //dump出i[ind]在u中的index
     if(r-u<n+j) WA();
     else if(r-u<n+2*j) TLE();
     else if(r-u<n+3*j) MLE();
@@ -248,16 +250,16 @@ framework部分的代码如下：
     //当ind==p-1，即i[ind]是字符串最后一位时，dump i[ind+1]没有意义
     
     int r=(r1-u)*11+(r2-u);
-    if(r<n+j)WA();
-    else if(r<n+2*j)TLE();
-    else if(r<n+3*j)MLE();
-    else if(r<n+4*j)RE();
+    if(r<n+j) WA();
+    else if(r<n+2*j) TLE();
+    else if(r<n+3*j) MLE();
+    else if(r<n+4*j) RE();
     else OLE();
 
 值得注意地，由于norm字符集中小写字母会被转换成大写、lite字符集中换行符会被转换成空格，在pass代码中也要略作修改。还记得前面的“完整版demo”里提到过的`OKnorm`和`OKlite`吗？它们的实现方式如下：
 
     bool OKnorm(char *a,char *b) {
-        _C; //首先比较a和b的长度是否一致，不一致则 return false
+        _C;
         for(int x=0;x<p;x++)
             if((a[x]>96 && a[x]<123 ? a[x]-32 : a[x])!=b[x])
                 return false;
