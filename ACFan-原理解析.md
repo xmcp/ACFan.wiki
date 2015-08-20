@@ -50,7 +50,7 @@
 >
 >2.2&nbsp;&nbsp;&nbsp;&nbsp;在运行过程中监视程序状态，如果超时、超内存、超输出限制、崩溃则相应返回TLE、MLE、OLE、RE
 >
->2.3&nbsp;&nbsp;&nbsp;&nbsp;判断输出是否正确，如果仅空白字符不符合要求则返回PE，否则如果完全不正确则返回WA
+>2.3&nbsp;&nbsp;&nbsp;&nbsp;判断输出是否正确，如果与样例输出不同则返回WA（如果仅空白字符不同则返回PE）
 >
 >3&nbsp;&nbsp;&nbsp;&nbsp;返回AC
 
